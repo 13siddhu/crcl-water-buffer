@@ -1,0 +1,23 @@
+{
+  "name": "crcl-water-buffer",
+  "version": "1.0.0",
+  "description": "Minimal static web app that reads `./assi.csv` and calculates recommended drinking water stock and crates needed using a configurable safety buffer.",
+  "main": "app.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/13siddhu/crcl-water-buffer.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/13siddhu/crcl-water-buffer/issues"
+  },
+  "homepage": "https://github.com/13siddhu/crcl-water-buffer#readme",
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}

@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CRCL by Rasense — Om Bhaiya's Manager Dashboard</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f7f8fa;
+      --surface: #ffffff;
+      --border: #d8dee6;
+      --text: #16202a;
+      --muted: #556270;
+      --accent: #0b6bcb;
+      --accent-soft: #eef5fc;
+      --ok-bg: #f0fdf4;
+      --ok-border: #86efac;
+      --ok-text: #166534;
+      --warn-bg: #fff5f5;
+      --warn-border: #e53e3e;
+      --warn-text: #9b1c1c;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    main {
+      max-width: 980px;
+      margin: 2rem auto;
+      padding: 0 1rem 3rem;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.5rem;
+    }
+
+    .subtitle {
+      margin: 0.25rem 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    nav a {
+      color: var(--accent);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    nav a:hover { text-decoration: underline; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .metrics-grid {
+      background: var(--accent-soft);
+      border-color: #b6d4f2;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+    }
+
+    .metric-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .metric-value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1.15;
+      margin-top: 0.2rem;
+    }
+
+    .metric-note {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 0.2rem;
+    }
+
+    .status-ok {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .status-warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .bad-rows-list {
+      margin: 0.5rem 0 0;
+      padding-left: 1.25rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.86rem;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      max-block-size: 520px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 0.6rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    thead th {
+      position: sticky;
+      inset-block-start: 0;
+      background: #f1f4f8;
+      font-weight: 600;
+    }
+
+    tbody tr:last-child td { border-bottom: 0; }
+
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: capitalize;
+    }
+
+    .badge-pending {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .badge-fulfilled {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .fulfill-btn {
+      padding: 0.3rem 0.65rem;
+      border: 0;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .fulfill-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>CRCL by Rasense — Om Bhaiya's Stock Dashboard</h1>
+        <p class="subtitle">Live pending demand, buffer stock, crate count, and order fulfillment from <code>./db.csv</code>.</p>
+      </div>
+    </header>
+
+    <!-- Primary Metrics -->
+    <section class="card metrics-grid" aria-label="Stock summary">
+      <div>
+        <div class="metric-label">Pending Bottles</div>
+        <div class="metric-value" id="pending-bottles">—</div>
+        <div class="metric-note">Unfulfilled requests</div>
+      </div>
+      <div>
+        <div class="metric-label">Recommended Stock Bottles</div>
+        <div class="metric-value" id="recommended-bottles">—</div>
+        <div class="metric-note" id="buffer-note">Loading…</div>
+      </div>
+      <div>
+        <div class="metric-label">Crates to Keep</div>
+        <div class="metric-value" id="crates-to-keep">—</div>
+        <div class="metric-note" id="crate-note">Loading…</div>
+      </div>
+      <div>
+        <div class="metric-label">Fulfilled Bottles</div>
+        <div class="metric-value" id="fulfilled-bottles" style="color: #166534;">—</div>
+        <div class="metric-note">Already handed out</div>
+      </div>
+    </section>
+
+    <!-- Validation / Bad Row Warnings -->
+    <section class="card" id="validation-panel" aria-live="polite">
+      <strong>CSV Validation:</strong> <span id="validation-summary">Loading db.csv…</span>
+      <ul class="bad-rows-list" id="bad-rows-list" hidden></ul>
+    </section>
+
+    <!-- Orders Table -->
+    <section>
+      <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="orders-caption">
+        <table>
+          <caption id="orders-caption" style="padding: 0.6rem 0.75rem; font-weight: 600; text-align: left;">
+            All Orders in db.csv
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">ID</th>
+              <th scope="col">Student Name</th>
+              <th scope="col">Reg No</th>
+              <th scope="col">Phone</th>
+              <th scope="col" class="num">Bottles</th>
+              <th scope="col">Timestamp</th>
+              <th scope="col">Status</th>
+              <th scope="col">Action</th>
+            </tr>
+          </thead>
+          <tbody id="orders-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function renderDashboard(data) {
+      document.getElementById('pending-bottles').textContent = String(data.pendingBottles);
+      document.getElementById('recommended-bottles').textContent = String(data.recommendedStockBottles);
+      document.getElementById('buffer-note').textContent =
+        `ceil(${data.pendingBottles} × (1 + ${data.bufferRatio}))`;
+
+      document.getElementById('crates-to-keep').textContent = String(data.cratesToKeep);
+      document.getElementById('crate-note').textContent =
+        `ceil(${data.recommendedStockBottles} / ${data.crateSize} per crate)`;
+
+      document.getElementById('fulfilled-bottles').textContent = String(data.fulfilledBottles);
+
+      // Validation panel
+      const panel = document.getElementById('validation-panel');
+      const summaryEl = document.getElementById('validation-summary');
+      const badList = document.getElementById('bad-rows-list');
+      badList.replaceChildren();
+
+      if (data.badRows.length === 0) {
+        panel.className = 'card status-ok';
+        summaryEl.textContent = `${data.validRows.length} valid row(s), 0 bad row(s) skipped.`;
+        badList.hidden = true;
+      } else {
+        panel.className = 'card status-warn';
+        summaryEl.textContent = `${data.badRows.length} bad row(s) flagged and skipped (${data.validRows.length} valid).`;
+        badList.hidden = false;
+        for (const bad of data.badRows) {
+          const li = document.createElement('li');
+          li.textContent = `Line ${bad.lineNumber}: ${bad.reason} — "${bad.rawLine}"`;
+          badList.appendChild(li);
+        }
+        console.warn('[CRCL Manager] Bad rows:', data.badRows);
+      }
+
+      // Orders table
+      const tbody = document.getElementById('orders-body');
+      tbody.replaceChildren();
+
+      for (const row of data.validRows) {
+        const tr = document.createElement('tr');
+
+        const idTd = document.createElement('td');
+        idTd.textContent = String(row.id);
+
+        const nameTd = document.createElement('td');
+        nameTd.textContent = row.username;
+
+        const regTd = document.createElement('td');
+        regTd.textContent = row.reg_no;
+
+        const phoneTd = document.createElement('td');
+        phoneTd.textContent = row.phone;
+
+        const bottlesTd = document.createElement('td');
+        bottlesTd.className = 'num';
+        bottlesTd.textContent = String(row.bottle_buyed);
+
+        const timeTd = document.createElement('td');
+        timeTd.textContent = row.timestamp;
+
+        const statusTd = document.createElement('td');
+        const badge = document.createElement('span');
+        badge.className = `badge badge-${row.status}`;
+        badge.textContent = row.status;
+        statusTd.appendChild(badge);
+
+        const actionTd = document.createElement('td');
+        if (row.status === 'pending') {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'fulfill-btn';
+          btn.textContent = 'Mark Fulfilled';
+          btn.addEventListener('click', () => fulfillOrder(row.id, btn));
+          actionTd.appendChild(btn);
+        } else {
+          actionTd.textContent = '—';
+        }
+
+        tr.append(idTd, nameTd, regTd, phoneTd, bottlesTd, timeTd, statusTd, actionTd);
+        tbody.appendChild(tr);
+      }
+    }
+
+    async function fulfillOrder(id, btn) {
+      btn.disabled = true;
+      try {
+        const res = await fetch(`/api/orders/${id}/fulfill`, { method: 'PATCH' });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || `HTTP ${res.status}`);
+        }
+        renderDashboard(data);
+      } catch (err) {
+        alert(`Failed to fulfill order #${id}: ${err.message}`);
+        btn.disabled = false;
+      }
+    }
+
+    async function loadOrders() {
+      try {
+        const res = await fetch('/api/orders', { cache: 'no-store' });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || `HTTP ${res.status}`);
+        }
+        renderDashboard(data);
+      } catch (err) {
+        const panel = document.getElementById('validation-panel');
+        panel.className = 'card status-warn';
+        document.getElementById('validation-summary').textContent = `Error loading orders: ${err.message}`;
+      }
+    }
+
+    loadOrders();
+  </script>
+</body>
+</html>
+
