@@ -3,7 +3,7 @@
 A minimal Node.js and Express web tool built for **CRCL by Rasense** (Kothri Kalan campus) after speaking with store manager **Om Bhaiya** on **December 4, 2026**. Students use `/subscription` to submit advance or subscription bottle requests with verification details, and Om Bhaiya uses `/manager` to view stock and crate needs (`12` bottles per crate) with a configurable buffer and update request statuses directly in `db.csv`.
 
 ## Context & Fieldwork Summary
-- **Place:** CRCL by Rasense, Kothri Kalan campus
+- **Place:** CRCL by Rasense, VIT Bhopal University ,Kothri Kalan, MP
 - **Person:** Om Bhaiya, Store Manager
 - **Date:** December 4, 2026
 - **Observation Data:** Collected real entries during my visit (`assi.csv` / `data.csv`) alongside `db.csv` for subscription/advance requests and status updates (`pending` to `fulfilled`). Store photography is not permitted under college/store rules.
@@ -25,7 +25,7 @@ A minimal Node.js and Express web tool built for **CRCL by Rasense** (Kothri Kal
 Paste your real terminal/console and `/manager` dashboard output here after running `node server.js` on your CSV data:
 
 ```text
-Paste exact output from your local run here (pending bottles, recommended stock bottles, crates needed, fulfilled bottles, and any bad-row warnings).
+![alt text](image.png)
 ```
 
 ## What This Tool Gets Wrong
