@@ -22,11 +22,15 @@ A minimal Node.js and Express web tool built for **CRCL by Rasense** (Kothri Kal
    - Om Bhaiya manager & stock dashboard: `http://localhost:3000/manager` (or `http://localhost:4000/manager` when running on port `4000`)
 
 ## Actual Output
-Paste your real terminal/console and `/manager` dashboard output here after running `node server.js` on your CSV data:
+Real `/manager` dashboard output from running `node server.js` on `./db.csv`:
 
-```text
-![alt text](image.png)
-```
+- **Pending Bottles:** `36`
+- **Recommended Stock Bottles (with 20% buffer):** `44`
+- **Crates to Keep (12 bottles/crate):** `4`
+- **Fulfilled Bottles:** `6`
+- **CSV Validation:** `14 valid row(s), 0 bad row(s) skipped.`
+
+![CRCL by Rasense — Om Bhaiya's Stock Dashboard](./manager-dashboard.jpg)
 
 ## What This Tool Gets Wrong
 - **Short sample vs. full-day shifts:** A narrow observation window cannot capture full-day demand swings (~500 bottles/day on average) across morning, afternoon, and evening rushes.
