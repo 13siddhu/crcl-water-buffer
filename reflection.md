@@ -15,3 +15,8 @@
 
 ## what would I add more in the project
 - There is one more problem I want to share that might let my reputation down that I could have created a full stack projects with this ideas like I should have created auth or many things but I didn't, I just ended up with a simple project because I need to make sure I am solving the real problem and modification can be done later also.
+
+
+## Video link
+
+- https://drive.google.com/file/d/1STXZWclajX3uwmMuUGQljPn4QeTCfHYe/view?usp=sharing
